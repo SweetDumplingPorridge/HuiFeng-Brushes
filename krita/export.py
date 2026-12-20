@@ -50,17 +50,25 @@ def make_kpp(name, icon, fn, diam, sp, dry):
     return encode(icon.resize((200, 200), Image.Resampling.LANCZOS), pnginfo=info)
 
 
-def export(out):
+def export(
+    out,
+    presets=None,
+    title="MoJing HuiFeng",
+    file="HuiFeng.bundle",
+    description="HuiFeng 01 Run / 02 Ku",
+):
     kfiles = {}
-    for name, tip, icon, diam, sp, i in brushes():
+    for idx, (name, tip, icon, diam, sp, dry) in enumerate(
+        brushes() if presets is None else presets
+    ):
         fn = name.replace(" ", "_") + ".png"
         kfiles["brushes/" + fn] = encode(Image.fromarray(255 - np.array(tip)))
         kfiles["paintoppresets/" + name.replace(" ", "_") + ".kpp"] = make_kpp(
-            name, icon, fn, diam, sp, i
+            name, icon, fn, diam, sp, dry
         )
-        if not i:
+        if idx == 0:
             preview = encode(icon.resize((256, 256)))
-    with ZipFile(out / "HuiFeng.bundle", "w", ZIP_DEFLATED) as z:
+    with ZipFile(out / file, "w", ZIP_DEFLATED) as z:
         mani = '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:media-type="application/x-krita-resourcebundle" manifest:full-path="/"/>'
         for k, b in kfiles.items():
             write_member(z, k, b)
@@ -69,9 +77,9 @@ def export(out):
         write_member(
             z,
             "meta.xml",
-            """<?xml version="1.0" encoding="UTF-8"?>
+            f"""<?xml version="1.0" encoding="UTF-8"?>
 <meta:meta xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <meta:generator>HuiFeng</meta:generator><meta:bundle-version>1</meta:bundle-version>
-<dc:author>MoJing</dc:author><dc:title>MoJing HuiFeng</dc:title><dc:description>HuiFeng 01 Run / 02 Ku</dc:description><meta:initial-creator>MoJing</meta:initial-creator><dc:creator>MoJing</dc:creator></meta:meta>""",
+<dc:author>MoJing</dc:author><dc:title>{title}</dc:title><dc:description>{description}</dc:description><meta:initial-creator>MoJing</meta:initial-creator><dc:creator>MoJing</dc:creator></meta:meta>""",
         )
         write_member(z, "preview.png", preview)

@@ -124,15 +124,16 @@ def blockdesc(k, seq):
     return raw
 
 
-def export(out):
+def export(out, presets=None, title="MoJing HuiFeng", file="HuiFeng.abr"):
+    source = brushes() if presets is None else presets
     presets = []
     samples = b""
-    for name, tip, icon, diam, sp, i in brushes():
+    for name, tip, icon, diam, sp, i in source:
         item, sample = ps(name, tip, diam, sp, i)
         presets.append(item)
         samples += sample
     gr = desc("Grup")
-    gr[b"Nm  "] = string("MoJing HuiFeng")
+    gr[b"Nm  "] = string(title)
     hier = [gr] + [desc("preset") for p in presets] + [desc("groupEnd")]
     abr = (
         b"\0\x06\0\x02"
@@ -141,4 +142,4 @@ def export(out):
         + block(b"desc", blockdesc(b"Brsh", presets))
         + block(b"phry", blockdesc(b"hierarchy", hier))
     )
-    (out / "HuiFeng.abr").write_bytes(abr)
+    (out / file).write_bytes(abr)

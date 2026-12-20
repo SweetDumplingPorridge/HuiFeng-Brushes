@@ -1,12 +1,28 @@
 # 回锋 · HuiFeng Brushes
 
+## [EXTRA 1.1.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.1.0)
+
+**逐毫、宣纸扩散、干湿反光**可分别开关，共八种组合。三款软件各有八支原生笔刷。桌面版 Krita 和 Photoshop 还可以把同一笔的初落、半干和干透结果写入现有文档，原笔迹保留。[安装与试笔指南](extra/README.md)
+
+| 软件 | 发布包 | 源码 | 输入及计算方式 |
+| --- | --- | --- | --- |
+| Krita | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Krita-1.1.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Krita-Source-1.1.0.zip) | 桌面 Python 插件可记录笔尖轨迹、压感和倾角。Android 使用静态预设 |
+| Photoshop | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Photoshop-1.1.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Photoshop-Source-1.1.0.zip) | 原生压感画笔配合 UXP 脚本，按墨迹估算笔形 |
+| Sketchbook | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Sketchbook-1.1.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Sketchbook-Source-1.1.0.zip) | 原生预设，固定毛丝、洇边和亮纹 |
+
+![回锋 EXTRA 八种组合和湿墨干燥对比](extra/preview.png)
+
+上图由同一条合成压感轨迹生成，展示脚本计算效果。原生预设的纹理预先做入笔尖，单独导入时没有动态水分场。
+
+## [经典版 1.0.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.0.0)
+
 一对随行笔方向转动的毛笔预设，适用于 Krita、Photoshop 和 Sketchbook。**润**把墨留在笔心，适合重按后提锋出钩。**枯**保留细小的纵向空隙，适合一笔拉出飞白。
 
 ![Photoshop 实测，左润右枯，同一路径模拟压感](preview.png)
 
 两笔均由 Photoshop 2026 在 128 px 下用同一路径描边并模拟压力。左边是 HuiFeng 01 Run，右边是 HuiFeng 02 Ku。
 
-## 下载与安装
+### 经典版下载与安装
 
 选择对应软件的发布包，解压外层 ZIP，导入其中的笔刷文件。每份源码包也可单独构建。
 
@@ -20,7 +36,7 @@
 - [Photoshop](https://helpx.adobe.com/photoshop/desktop/apply-painting-techniques/fill-objects-selections-layers/brush-dynamics-settings.html) 打开窗口 → 画笔 → 面板菜单 → 导入画笔。
 - [Sketchbook](https://help.sketchbook.com/docs/importing-brushes) 打开画笔库 → 画笔集菜单 → 导入，找到 MoJing HuiFeng。
 
-## 试笔
+### 经典版试笔
 
 用深灰黑起笔，在 100–140 px 左右试写。轻触、按下、转弯时稍顿，出钩时边走边松。Sketchbook 可以先保留默认大小。Photoshop 如果沿用上一支笔的直径，手动改到 128 px。
 
@@ -28,7 +44,7 @@
 
 实测覆盖 Photoshop 2026 的导入及模拟压感描边、Android Krita 5.3.5.1 的导入及润笔暂存区试画、Android Sketchbook 6.1.1 的导入及笔刷预览。真实手写压感取决于设备与驱动，未做真人压感曲线校准。
 
-## 从源码构建
+### 经典版从源码构建
 
 建议用 Python 3.13 和独立虚拟环境。进入仓库根目录或解压后的独立源码目录。完整仓库与 Photoshop 源码包使用以下命令。
 
@@ -52,4 +68,4 @@ python build.py
 
 ## 设计来源
 
-参考[杞鋂的毛笔仿真评测](https://www.zhihu.com/question/2117634269875008001/answer/2118094623172190299)对重压转弯时笔锋分叉的分析。笔尖采样自调整后的墨境 High 毛笔模型，加入湿毫聚拢、重压限幅和方向跟随。这里发布的是三种原生预设及其生成器。运行时由各软件处理压感和方向，不执行逐毫物理模拟、宣纸水分扩散或干湿反光计算。
+参考[杞鋂的毛笔仿真评测](https://www.zhihu.com/question/2117634269875008001/answer/2118094623172190299)对重压转弯时笔锋分叉的分析。笔尖采样自调整后的墨境 High 毛笔模型，加入湿毫聚拢、重压限幅和方向跟随。经典版由各软件处理压感和方向。EXTRA 的桌面插件和脚本另外提供笔毫及纸面计算。

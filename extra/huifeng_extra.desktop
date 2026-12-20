@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=huifeng_extra
+X-Python-2-Compatible=false
+Name=HuiFeng EXTRA
+Comment=Capture strokes and simulate ink on the current paint layer
+Comment[zh_CN]=在当前图层记录笔迹并模拟宣纸水墨

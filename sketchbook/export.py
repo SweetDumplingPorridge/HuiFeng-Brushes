@@ -7,7 +7,7 @@ from PIL import Image
 from huifeng import brushes, encode, md, write_member
 
 
-def sk(group, skfiles, name, tip, icon, diam, sp, dry):
+def sk(group, skfiles, name, tip, icon, diam, sp, dry, cid):
     uid = md(tip.tobytes()).upper() + ".tif"
     iid = md(icon.tobytes()).upper()
     rgba = Image.new("RGBA", tip.size, (0, 0, 0, 0))
@@ -17,7 +17,7 @@ def sk(group, skfiles, name, tip, icon, diam, sp, dry):
         skfiles[iid + suffix + ".png"] = encode(
             icon.resize((sz, sz), Image.Resampling.LANCZOS)
         )
-    cid = str(14372 + int(dry))
+    cid = str(cid)
     b = ET.SubElement(group, "brush", name="Custom " + cid)
     ET.SubElement(
         b,
@@ -93,24 +93,28 @@ def sk(group, skfiles, name, tip, icon, diam, sp, dry):
     b.append(default)
 
 
-def export(out):
+def export(
+    out, presets=None, title="MoJing HuiFeng", file="HuiFeng.skbrushes", first_id=14372
+):
     skfiles = {}
     root = ET.Element("brushPresets", version="2.0")
     group = ET.SubElement(
         root,
         "group",
         name="Set 08",
-        displayName="MoJing HuiFeng",
+        displayName=title,
         collapsed="false",
         maxCount="18",
     )
-    for name, tip, icon, diam, sp, i in brushes():
-        sk(group, skfiles, name, tip, icon, diam, sp, i)
+    for idx, (name, tip, icon, diam, sp, dry) in enumerate(
+        brushes() if presets is None else presets
+    ):
+        sk(group, skfiles, name, tip, icon, diam, sp, dry, first_id + idx)
     ET.indent(root)
-    with ZipFile(out / "HuiFeng.skbrushes", "w", ZIP_DEFLATED) as z:
+    with ZipFile(out / file, "w", ZIP_DEFLATED) as z:
         write_member(
             z,
-            "MoJing HuiFeng.xml",
+            title + ".xml",
             ET.tostring(root, encoding="utf-8", xml_declaration=True),
         )
         for k, b in skfiles.items():
