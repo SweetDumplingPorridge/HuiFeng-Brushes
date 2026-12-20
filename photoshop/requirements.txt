@@ -1,0 +1,2 @@
+-r ../requirements.txt
+psd-tools==1.26.0
