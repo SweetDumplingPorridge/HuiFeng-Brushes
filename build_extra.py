@@ -16,7 +16,7 @@ from build import ROOT, TARGETS
 from huifeng import footprint, write_member
 
 EXTRA = ROOT / "extra"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 HOSTS = {"krita": "Krita", "photoshop": "Photoshop", "sketchbook": "Sketchbook"}
 BASE = [
     "build.py",
@@ -178,22 +178,43 @@ def scripts():
     return result
 
 
+def variant(brushes, control):
+    """Preserve the base Krita bundle. Mark optional presets in small icon views."""
+    for i, (name, tip, icon, diam, spacing, dry) in enumerate(brushes):
+        marked = icon.copy()
+        if control != "Path":
+            draw = ImageDraw.Draw(marked)
+            draw.rounded_rectangle(
+                (15, 16, 78, 80),
+                radius=7,
+                fill="#225B56" if control == "Tilt" else "#364A79",
+            )
+            draw.text(
+                (27, 19), control[0], font=ImageFont.load_default(size=50), fill="white"
+            )
+        yield f"HuiFeng EXTRA {control} {i:03b}", tip, marked, diam, spacing, dry
+
+
 def build(target, out, brushes):
-    name = "HuiFeng-EXTRA." + TARGETS[target]
     folder = out / "native"
     folder.mkdir(parents=True, exist_ok=True)
-    kwargs = {
-        "krita": {"description": "HuiFeng EXTRA 000-111"},
-        "sketchbook": {"first_id": 15780},
-        "photoshop": {},
-    }[target]
-    import_module(target + ".export").export(
-        folder, presets=brushes, title="HuiFeng EXTRA", file=name, **kwargs
-    )
-    binaries = {
-        name: (folder / name).read_bytes(),
-        "README.md": (EXTRA / "README.md").read_bytes(),
-    }
+    binaries = {"README.md": (EXTRA / "README.md").read_bytes()}
+    exporter = import_module(target + ".export")
+    for control in ["Path"] if target == "sketchbook" else ["Path", "Tilt", "Roll"]:
+        base = control == "Path" and target != "photoshop"
+        title = "HuiFeng EXTRA" if base else "HuiFeng EXTRA " + control
+        name = title.replace(" ", "-") + "." + TARGETS[target]
+        kwargs = {"first_id": 15780} if target == "sketchbook" else {"control": control}
+        if target == "krita":
+            kwargs["description"] = title + " 000-111"
+        exporter.export(
+            folder,
+            presets=brushes if base else variant(brushes, control),
+            title=title,
+            file=name,
+            **kwargs,
+        )
+        binaries[name] = (folder / name).read_bytes()
     if target == "krita":
         binaries["HuiFeng-EXTRA-Krita-Plugin.zip"] = plugin()
     elif target == "photoshop":

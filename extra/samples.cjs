@@ -70,6 +70,26 @@ const image = hf.raster(wet[0], w, h, 4, w, h, 0, 0, 7, { hairs: 384 });
 assert(image.pathCount > 0 && sum(image.water) > 0);
 assert.throws(() => hf.raster(new Uint8Array(16), 2, 2, 4, 2, 2, 0, 0, 7, {}));
 assert.deepEqual(wet[7], buf(new hf.Sheet(w, h, mask, 7, { strokes: [stroke] }).advance(5).render()));
+// The same motion with different pen orientations must leave different ink.
+function pose(x, y, angle) {
+  return [x, y, 0.75, 18, -9, 20, 65, angle];
+}
+const crossing = hf.penPaths([[pose(80, 90, 179), pose(98, 90, -179)]])[0];
+assert(crossing.every((row) => Math.abs(Math.cos(row[7])) > 0.999));
+const twist = hf.penPaths([[pose(80, 90, 0), pose(80, 90, 90)]])[0];
+assert.equal(twist.length, 19);
+assert(Math.abs(twist[18][7] - Math.PI / 2) < 1e-5);
+function samplePose(tx, ty, roll, mode = 4) {
+  const pts = [40, 80, 120, 160, 200, 240, 280].map((x, i) => [x, 150, 0.8, tx, ty, 10 * i, 76, roll]);
+  return buf(new hf.Sheet(w, h, mask, mode, { strokes: [pts] }).render());
+}
+const plain = samplePose(0, 0, null),
+  flat = samplePose(0, 0, 0);
+assert(!plain.equals(samplePose(0, 48, null)));
+assert(!samplePose(48, 0, null).equals(samplePose(0, 48, null)));
+assert(!flat.equals(samplePose(0, 0, 90)));
+assert.deepEqual(samplePose(0, 0, 0, 0), samplePose(30, -10, 95, 0));
+if (!raw) console.log("PASS: azimuth, roll, angle wrapping, stationary twist, disabled bristles");
 if (raw) {
   for (const frame of timeline) process.stdout.write(frame);
   const tip = hf.bristles([[[256, 256, 221]]], 512, 512, 384, 0.95);

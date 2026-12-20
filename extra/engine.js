@@ -196,19 +196,46 @@ var HuiFeng = (function () {
         var collapse = 0.12 * turn + 0.08 * lift + 0.035 * pressure * pressure;
         var spread = R * (1 - collapse),
           rootZ = peak * (1.75 - 0.6 * pressure);
+        // The handle leans in the tilt direction. Roll rotates the individual
+        // roots and their reservoirs about that handle, not the writing path.
+        var rolling = p[7] != null,
+          roll = rolling ? p[7] : 0;
+        var rc = Math.cos(roll),
+          rs = Math.sin(roll);
+        var leanX = p[3] || 0,
+          leanY = p[4] || 0;
+        var lean = Math.sqrt(leanX * leanX + leanY * leanY);
+        var hx = leanX / (lean || 1),
+          hy = leanY / (lean || 1);
+        // Only pose-aware recordings opt into the new contact model.
+        // Legacy 7-field recordings and layer reconstructions retain their shape.
+        var skew = p.length > 7 ? 0.19 * sat((lean - 0.035) / 0.92) * pressure : 0;
         for (n = 0; n < N; n++) {
           var base = n * stride,
-            tip = base + 3 * links,
-            along = (u[n] * cs + v[n] * sn) * 0.2;
+            tip = base + 3 * links;
+          var rootU = u[n] * rc - v[n] * rs,
+            rootV = u[n] * rs + v[n] * rc;
+          var tuftU = rootU,
+            tuftV = rootV;
+          if (rolling) {
+            // A slightly flattened tuft shows twist even with constant tilt.
+            var pinch = 0.16 * pressure * u[n];
+            tuftU -= rc * pinch;
+            tuftV -= rs * pinch;
+          }
+          var side = (tuftU * hx + tuftV * hy) * skew;
+          tuftU += side * hx;
+          tuftV += side * hy;
+          var along = (tuftU * cs + tuftV * sn) * 0.2;
           var ax = p[0] + peak * (0.37 + (p[3] || 0)),
             ay = p[1] + peak * (-0.58 + (p[4] || 0));
-          state[base] = ax + u[n] * peak * 0.54;
-          state[base + 1] = ay + v[n] * peak * 0.54;
+          state[base] = ax + rootU * peak * 0.54;
+          state[base + 1] = ay + rootV * peak * 0.54;
           state[base + 2] = rootZ;
           var endX =
-            p[0] - R * (p[3] || 0) * 0.2 + (u[n] - along * cs) * spread - 0.33 * (p[0] - prev[0]);
+            p[0] - R * (p[3] || 0) * 0.2 + (tuftU - along * cs) * spread - 0.33 * (p[0] - prev[0]);
           var endY =
-            p[1] - R * (p[4] || 0) * 0.2 + (v[n] - along * sn) * spread - 0.33 * (p[1] - prev[1]);
+            p[1] - R * (p[4] || 0) * 0.2 + (tuftV - along * sn) * spread - 0.33 * (p[1] - prev[1]);
           var endZ = peak * (short[n] - 0.6 * pressure);
           for (k = 1; k <= links; k++) {
             var f = k / links,
@@ -295,7 +322,8 @@ var HuiFeng = (function () {
   }
 
   // Resample in image space. Tilt is normalized to the 60-degree working range.
-  // Rows: x, y, pressure, tiltX, tiltY, timestamp (ms), nominal diameter.
+  // Rows: x, y, pressure, tiltX, tiltY, timestamp (ms), nominal diameter,
+  // optional image-space barrel angle (degrees, null when unavailable).
   function penPaths(strokes) {
     var out = [];
     for (var i = 0; i < strokes.length; i++) {
@@ -308,13 +336,19 @@ var HuiFeng = (function () {
           dy = b[1] - a[1],
           dist = Math.sqrt(dx * dx + dy * dy);
         var count = Math.max(1, Math.ceil(dist / Math.min(4, Math.max(1, b[6] * 0.035))));
+        var posed = b.length > 7,
+          valid = posed && b[7] != null && isFinite(b[7]);
+        var start = valid && a[7] != null && isFinite(a[7]) ? a[7] : b[7];
+        // Short-arc interpolation across +/-180. Subdivide in-place twists too.
+        var sweep = valid ? ((((b[7] - start + 540) % 360) + 360) % 360) - 180 : 0;
+        count = Math.max(count, Math.ceil(Math.abs(sweep) / 5));
         var speed = Math.min(2.5, Math.max(0.35, dist / Math.max(1, b[5] - a[5])));
         for (var k = 1; k <= count; k++) {
           var t = k / count,
             p = sat(a[2] + t * (b[2] - a[2]));
           var pressure = Math.max(0.018, p),
             radius = 0.5 * b[6] * (0.012 + 0.988 * Math.pow(pressure, 0.86));
-          path.push([
+          var sample = [
             a[0] + dx * t,
             a[1] + dy * t,
             radius,
@@ -322,7 +356,9 @@ var HuiFeng = (function () {
             (a[4] + (b[4] - a[4]) * t) / 60,
             pressure,
             speed,
-          ]);
+          ];
+          if (posed) sample.push(valid ? ((start + t * sweep) * Math.PI) / 180 : null);
+          path.push(sample);
         }
       }
       if (path.length) out.push(path);

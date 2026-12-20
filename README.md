@@ -1,22 +1,34 @@
 # 回锋 · HuiFeng Brushes
 
-## [EXTRA 1.1.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.1.0)
+## [EXTRA 1.2.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.2.0)
 
-**逐毫、宣纸扩散、干湿反光**可分别开关，共八种组合。三款软件各有八支原生笔刷。桌面版 Krita 和 Photoshop 还可以把同一笔的初落、半干和干透结果写入现有文档，原笔迹保留。[安装与试笔指南](extra/README.md)
+**先选笔尖怎么转。** Krita 和 Photoshop 提供三组原生画笔，每组八支。按设备选一组即可，也可以并存。
+
+| 方式 | Krita | Photoshop | 适用情形 |
+| --- | --- | --- | --- |
+| 行笔方向 | HuiFeng-EXTRA.bundle | HuiFeng-EXTRA-Path.abr | 顺着笔画走，鼠标和普通压感笔都能用 |
+| 倾斜朝向 | HuiFeng-EXTRA-Tilt.bundle | HuiFeng-EXTRA-Tilt.abr | 调整笔杆倾向来控制侧锋 |
+| 笔杆滚转 | HuiFeng-EXTRA-Roll.bundle | HuiFeng-EXTRA-Roll.abr | 捻动支持轴向旋转的笔杆，改变毫束的朝向 |
+
+**升级提示**　Krita 原有的常规组和 Sketchbook 原生笔刷内容未变，已导入 v1.1.0 的用户无需重复导入这两份。Krita 桌面插件新增倾斜朝向和笔杆滚转开关。Photoshop 旧版 ABR 的行笔角度控制在 2026 版中显示为关闭，新版已修正，请选名称带 Path 的画笔。
+
+**逐毫、宣纸扩散、干湿反光**可分别开关，共八种组合。Sketchbook 提供一组八支原生笔刷。桌面版 Krita 和 Photoshop 还可以把同一笔的初落、半干和干透结果写入现有文档，原笔迹保留。[安装与试笔指南](extra/README.md)
 
 | 软件 | 发布包 | 源码 | 输入及计算方式 |
 | --- | --- | --- | --- |
-| Krita | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Krita-1.1.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Krita-Source-1.1.0.zip) | 桌面 Python 插件可记录笔尖轨迹、压感和倾角。Android 使用静态预设 |
-| Photoshop | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Photoshop-1.1.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Photoshop-Source-1.1.0.zip) | 原生压感画笔配合 UXP 脚本，按墨迹估算笔形 |
-| Sketchbook | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Sketchbook-1.1.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.1.0/HuiFeng-EXTRA-Sketchbook-Source-1.1.0.zip) | 原生预设，固定毛丝、洇边和亮纹 |
+| Krita | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.2.0/HuiFeng-EXTRA-Krita-1.2.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.2.0/HuiFeng-EXTRA-Krita-Source-1.2.0.zip) | 桌面插件可记录轨迹、压感、倾斜和滚转。Android 使用原生预设 |
+| Photoshop | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.2.0/HuiFeng-EXTRA-Photoshop-1.2.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.2.0/HuiFeng-EXTRA-Photoshop-Source-1.2.0.zip) | 原生画笔实时响应所选角度来源。UXP 按已绘墨迹估算笔形 |
+| Sketchbook | [下载](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.2.0/HuiFeng-EXTRA-Sketchbook-1.2.0.zip) | [源码](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/download/v1.2.0/HuiFeng-EXTRA-Sketchbook-Source-1.2.0.zip) | 原生预设，固定毛丝、洇边和亮纹 |
 
 ![回锋 EXTRA 八种组合和湿墨干燥对比](extra/preview.png)
 
 上图由同一条合成压感轨迹生成，展示脚本计算效果。原生预设的纹理预先做入笔尖，单独导入时没有动态水分场。
 
+[下载上一版 EXTRA 1.1.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.1.0)
+
 ## [经典版 1.0.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.0.0)
 
-一对随行笔方向转动的毛笔预设，适用于 Krita、Photoshop 和 Sketchbook。**润**把墨留在笔心，适合重按后提锋出钩。**枯**保留细小的纵向空隙，适合一笔拉出飞白。
+一对毛笔预设，适用于 Krita、Photoshop 和 Sketchbook。**润**把墨留在笔心，适合重按后提锋出钩。**枯**保留细小的纵向空隙，适合一笔拉出飞白。
 
 ![Photoshop 实测，左润右枯，同一路径模拟压感](preview.png)
 

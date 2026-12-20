@@ -111,6 +111,19 @@ class Recorder(QObject):
             tilt = QPointF(event.xTilt(), event.yTilt()) if tablet else QPointF()
             tilt = transform.map(tilt) - transform.map(QPointF())
             scale = max(0.0001, math.hypot(transform.m11(), transform.m12()))
+            # Qt 5 returns 0 even for devices with no barrel-rotation axis.
+            # Keep the raw reading separately to avoid mistaking a rotated
+            # canvas for a pen that can report roll.
+            raw_roll = float(event.rotation()) if tablet else None
+            roll = None
+            if raw_roll is not None and math.isfinite(raw_roll):
+                rad = math.radians(raw_roll)
+                axis = transform.map(
+                    QPointF(math.cos(rad), math.sin(rad))
+                ) - transform.map(QPointF())
+                roll = math.degrees(math.atan2(axis.y(), axis.x()))
+            else:
+                raw_roll = None
             pressure = event.pressure() if tablet else 0.80
             self.stroke.append(
                 [
@@ -121,6 +134,8 @@ class Recorder(QObject):
                     tilt.y() / scale,
                     int(event.timestamp()),
                     min(1024, max(1, view.brushSize())),
+                    roll,
+                    raw_roll,
                 ]
             )
             if kind == release:
@@ -237,6 +252,36 @@ def insert(doc, src, area, frames, mode):
     return nodes
 
 
+def signals(strokes):
+    tilted = any(math.hypot(p[3], p[4]) > 0.01 for s in strokes for p in s)
+    rolled = any(
+        len(p) > 8 and p[8] is not None and abs(p[8]) > 0.001
+        for s in strokes
+        for p in s
+    )
+    return tilted, rolled
+
+
+def local_strokes(strokes, area, use_tilt, use_roll):
+    """Strip diagnostic fields and choose axes before crossing the JS boundary."""
+    return [
+        [
+            [
+                p[0] - area.x(),
+                p[1] - area.y(),
+                p[2],
+                p[3] if use_tilt else 0,
+                p[4] if use_tilt else 0,
+                p[5],
+                p[6],
+                p[7] if use_roll and len(p) > 7 else None,
+            ]
+            for p in s
+        ]
+        for s in strokes
+    ]
+
+
 def settings(parent, strokes):
     dlg = QDialog(parent)
     dlg.setWindowTitle("回锋  ·  EXTRA")
@@ -261,6 +306,16 @@ def settings(parent, strokes):
         box.setChecked(True)
         layout.addWidget(box)
         boxes.append(box)
+    sensor_boxes = []
+    for label, available in zip(("倾斜朝向", "笔杆滚转"), signals(strokes)):
+        box = QCheckBox(label if available else label + " · 未收到非零读数")
+        box.setChecked(available)
+        box.setEnabled(available)
+        if strokes:
+            layout.addWidget(box)
+            if available:
+                boxes[0].toggled.connect(box.setEnabled)
+        sensor_boxes.append(box)
     detail = QComboBox()
     detail.addItems(["192 毫 · 标准", "384 毫 · 精细"])
     layout.addWidget(detail)
@@ -281,6 +336,7 @@ def settings(parent, strokes):
         boxes[3].isChecked(),
         192 * (1 + detail.currentIndex()),
         fast.isChecked(),
+        *(box.isChecked() for box in sensor_boxes),
     )
 
 
@@ -363,7 +419,7 @@ class HuiFengExtension(Extension):
         config = settings(parent, strokes)
         if config is None:
             return
-        mode, stages, hairs, fast = config
+        mode, stages, hairs, fast, use_tilt, use_roll = config
         pad = 24
         if strokes and mode & 4:
             pad += int(max(row[6] for s in strokes for row in s) * 0.55)
@@ -377,9 +433,7 @@ class HuiFengExtension(Extension):
             raise ValueError("有效墨迹区域为空或超过 1600 万像素。请分层处理。")
         opts = {"mode": mode, "hairs": hairs, "width": w, "height": h}
         if mode & 4 and strokes:
-            opts["strokes"] = [
-                [[p[0] - area.x(), p[1] - area.y(), *p[2:]] for p in s] for s in strokes
-            ]
+            opts["strokes"] = local_strokes(strokes, area, use_tilt, use_roll)
         job = Worker()
         job.opts, job.raw, job.stages, job.fast = (
             opts,

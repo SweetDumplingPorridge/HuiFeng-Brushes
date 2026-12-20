@@ -7,7 +7,14 @@ from PIL import Image, PngImagePlugin
 from huifeng import brushes, encode, md, write_member
 
 
-def make_kpp(name, icon, fn, diam, sp, dry):
+def make_kpp(name, icon, fn, diam, sp, dry, control="Path"):
+    # Krita stores Tilt Direction under its historical name, ascension.
+    rotation = {
+        "Path": 'id="drawingangle" lockedAngleMode="0" angleOffset="0" fanCornersEnabled="1" fanCornersStep="20"',
+        "Tilt": 'id="ascension"',
+        "Roll": 'id="rotation"',
+    }[control]
+    angle = "1.570796326794897" if control == "Tilt" else "0"
     root = ET.Element("Preset", name=name, paintopid="paintbrush")
     params = {
         "CompositeOp": "normal",
@@ -21,14 +28,10 @@ def make_kpp(name, icon, fn, diam, sp, dry):
         "Spacing/Isotropic": "true",
         "requiredBrushFile": fn,
         "requiredBrushFilesList": fn,
-        "brush_definition": f'<Brush scale="{diam / 512}" type="png_brush" useAutoSpacing="0" autoSpacingCoeff="1" angle="0" spacing="{sp / 100}" BrushVersion="2" filename="{fn}" />',
+        "brush_definition": f'<Brush scale="{diam / 512}" type="png_brush" useAutoSpacing="0" autoSpacingCoeff="1" angle="{angle}" spacing="{sp / 100}" BrushVersion="2" filename="{fn}" />',
     }
     for k in ["Rotation", "Size", "Flow", "Opacity"]:
-        sensor = (
-            'id="drawingangle" lockedAngleMode="0" angleOffset="0" fanCornersEnabled="1" fanCornersStep="20"'
-            if k == "Rotation"
-            else 'id="pressure"'
-        )
+        sensor = rotation if k == "Rotation" else 'id="pressure"'
         curve = {
             "Size": "0,0.012;0.14,0.11;0.4,0.45;0.76,0.85;1,1;",
             "Flow": "0,0.50;0.5,0.87;1,1;",
@@ -56,6 +59,7 @@ def export(
     title="MoJing HuiFeng",
     file="HuiFeng.bundle",
     description="HuiFeng 01 Run / 02 Ku",
+    control="Path",
 ):
     kfiles = {}
     for idx, (name, tip, icon, diam, sp, dry) in enumerate(
@@ -64,7 +68,7 @@ def export(
         fn = name.replace(" ", "_") + ".png"
         kfiles["brushes/" + fn] = encode(Image.fromarray(255 - np.array(tip)))
         kfiles["paintoppresets/" + name.replace(" ", "_") + ".kpp"] = make_kpp(
-            name, icon, fn, diam, sp, dry
+            name, icon, fn, diam, sp, dry, control
         )
         if idx == 0:
             preview = encode(icon.resize((256, 256)))

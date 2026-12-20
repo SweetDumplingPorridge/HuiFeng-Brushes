@@ -49,7 +49,11 @@ def pad(b):
     return b + b"\0" * (-len(b) % 4)
 
 
-def ps(name, tip, diam, sp, dry):
+# Action Manager control IDs, independent of the dropdown's display order.
+ANGLE_CONTROLS = {"Path": 6, "Tilt": 3, "Roll": 8}
+
+
+def ps(name, tip, diam, sp, dry, control="Path"):
     uid = ident(name)
     t = desc(
         "sampledBrush",
@@ -75,7 +79,7 @@ def ps(name, tip, diam, sp, dry):
         "minimumRoundness": percent(25),
         "tiltScale": percent(200),
         "szVr": dyn(2),
-        "angleDynamics": dyn(7),
+        "angleDynamics": dyn(ANGLE_CONTROLS[control]),
         "roundnessDynamics": dyn(0),
         "useScatter": Bool(False),
         "dualBrush": desc("dualBrush", useDualBrush=Bool(False)),
@@ -124,12 +128,14 @@ def blockdesc(k, seq):
     return raw
 
 
-def export(out, presets=None, title="MoJing HuiFeng", file="HuiFeng.abr"):
+def export(
+    out, presets=None, title="MoJing HuiFeng", file="HuiFeng.abr", control="Path"
+):
     source = brushes() if presets is None else presets
     presets = []
     samples = b""
     for name, tip, icon, diam, sp, i in source:
-        item, sample = ps(name, tip, diam, sp, i)
+        item, sample = ps(name, tip, diam, sp, i, control)
         presets.append(item)
         samples += sample
     gr = desc("Grup")
