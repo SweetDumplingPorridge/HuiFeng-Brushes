@@ -1,5 +1,7 @@
 # 回锋 · HuiFeng Brushes
 
+本仓库采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) 协议。
+
 ## [EXTRA 1.2.0](https://github.com/SweetDumplingPorridge/HuiFeng-Brushes/releases/tag/v1.2.0)
 
 **先选笔尖怎么转。** Krita 和 Photoshop 提供三组原生画笔，每组八支。按设备选一组即可，也可以并存。
